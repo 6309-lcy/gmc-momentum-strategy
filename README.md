@@ -6,7 +6,7 @@
 
 We selected the [30 holdings](results/initial_portfolio.csv) on 28 April from a universe of 123 stocks. The target allocation is 80% long and 20% short, giving 60% net exposure. This reconstruction uses prices dated through **30 April 2026** and simulates the next 63 US trading sessions. Adjusted historical prices can be revised by the data provider.
 
-[Earnings](#1-what-do-we-expect-to-earn) · [Downside](#2-how-much-could-we-lose) · [Validation](#3-why-should-we-trust-the-forecast) · [Fund X and stock selection](#4-where-does-our-investment-advantage-come-from) · [Risk response](#5-what-will-we-do-if-market-conditions-deteriorate)
+[Earnings](#1-what-do-we-expect-to-earn) · [Downside](#2-how-much-could-we-lose) · [Validation](#3-why-should-we-trust-the-forecast) · [Fund X and stock selection](#4-where-does-our-investment-advantage-come-from) · [Risk response](#5-what-will-we-do-if-market-conditions-deteriorate) · [Realised performance](#6-realised-performance)
 
 [Four-page report](results/forecast_report/forecast.pdf) · [Technical appendix](TECHNICAL.md) · [Forecast data](results/expected_returns/forecast.csv)
 
@@ -124,6 +124,27 @@ Under GARCH-t, trimming reduced the average loss in the worst 5% of paths by **U
 
 [Policy comparison](results/historical_bootstrap/summary_all.csv) · [Monitoring thresholds](src/gmc_risk/monitor.py) · [Stock correlations](results/forecast_report/correlations.png)
 
+## 6. Realised performance
+
+### How did the portfolio perform against Fund X from 1 May to 31 July 2026?
+
+**The portfolio gained 6.40% after modelled costs, earning USD 31.99 million on USD 500 million.** The Fund X proxy lost 0.10%. The strategy finished **6.49 percentage points ahead**, calculated before rounding. Its annualised volatility was more than twice that of Fund X, although its largest peak-to-trough decline was smaller.
+
+![Cumulative returns from the 30 April close to 31 July. The strategy finished at +6.40% and Fund X at -0.10%. The bootstrap mean was +3.59%.](results/realised/performance.png)
+
+| Measure | Strategy | Fund X proxy |
+| --- | ---: | ---: |
+| Three-month return | +6.40% | -0.10% |
+| Ending value (USD millions) | 531.99 | 499.52 |
+| Maximum drawdown | -3.44% | -4.51% |
+| Annualised volatility | 16.11% | 7.74% |
+
+**How close was the forecast?** The return exceeded the bootstrap mean by 2.81 percentage points and the GARCH-t mean by 2.97 points. It landed near the 67th percentile of both saved distributions. One quarter provides limited evidence about forecast accuracy.
+
+**How we measured it.** This is a retrospective reconstruction using observed adjusted closes and simulated trades. We applied the original 30 holdings, 5% trims, trading costs and short borrowing charges over 63 sessions starting at the 30 April close. Fund X resets its weights daily with no additional trading costs. The forecast uses data through 30 April only. The [May to July evaluation](scripts/evaluate_realised.py) reads the later prices separately and leaves the saved forecasts unchanged.
+
+[Daily portfolio values](results/realised/daily_usd_m.csv) · [Scorecard](results/realised/scorecard.csv) · [Forecast comparison](results/realised/forecast_comparison.csv)
+
 ---
 
-**Reproduce the plots:** With the [project dependencies](requirements.txt) installed, run `python scripts/run_alpha_research.py` from the project root, then `python scripts/build_readme_plots.py`. Both run offline using the saved inputs. The [technical appendix](TECHNICAL.md) describes how to rerun the models.
+**Reproduce the plots:** With the [project dependencies](requirements.txt) installed, run `python scripts/run_alpha_research.py` from the project root, then `python scripts/build_readme_plots.py`. For section 6, run `python scripts/evaluate_realised.py` with the [evaluation snapshot](data/oos/realised_2026-04-30_2026-07-31.csv). All three run offline. The [technical appendix](TECHNICAL.md) describes how to rerun the models.
