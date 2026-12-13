@@ -6,39 +6,95 @@
 
 We selected the [30 holdings](results/initial_portfolio.csv) on 28 April from a universe of 123 stocks. The target allocation is 80% long and 20% short, giving 60% net exposure. This reconstruction uses prices dated through **30 April 2026** and simulates the next 63 US trading sessions. Adjusted historical prices can be revised by the data provider.
 
+[Earnings](#1-what-do-we-expect-to-earn) · [Downside](#2-how-much-could-we-lose) · [Validation](#3-why-should-we-trust-the-forecast) · [Fund X and stock selection](#4-where-does-our-investment-advantage-come-from) · [Risk response](#5-what-will-we-do-if-market-conditions-deteriorate)
+
 [Four-page report](results/forecast_report/forecast.pdf) · [Technical appendix](TECHNICAL.md) · [Forecast data](results/expected_returns/forecast.csv)
 
 ## 1. What do we expect to earn?
 
-**The baseline projects a 3.59% average net return.** The median ending value is USD 517.9 million. The middle half of outcomes range from USD 495.9 million to USD 539.0 million, so even a fairly ordinary quarter could end in a loss.
+**The baseline projects a 3.59% average net return.** We use 5,000 simulated paths per scenario and deduct 0.10% of each trade, including entry and exit, plus 2% annual borrowing costs on short positions.
+
+### How wide is the range of July closing values?
+
+The bootstrap median is **USD 517.9 million**. The middle half of outcomes runs from USD 495.9 million to USD 539.0 million. Both models put the starting capital of USD 500 million inside that range.
 
 ![Simulated July closing values. The middle 90% spans USD 465.9 to 570.8 million for the bootstrap and USD 460.7 to 573.3 million for GARCH-t.](charts/brief/ending-value.png)
 
-The **bootstrap** draws five consecutive trading days at a time, keeping all stocks together. **GARCH-t** allows volatility to rise or fall in response to market moves. Both use 5,000 paths and assume historical average stock returns persist. We deduct 0.10% of each trade, including entry and exit, plus 2% annual borrowing costs on short positions.
+The **bootstrap** draws five consecutive trading days at a time, keeping all stocks together. **GARCH-t** allows volatility to rise or fall in response to market moves. Both scenarios above assume historical average stock returns persist.
 
-The biggest uncertainty is the return assumption. Replacing stock averages with market, sector and momentum estimates lowers the bootstrap median from **3.58% to 1.38%** and raises the chance of loss from **29.3% to 41.5%**. [Compare all four assumptions](results/expected_returns/comparison.png).
+### How much does the forecast depend on past stock returns?
+
+Using market, sector and momentum estimates instead of stock averages lowers the bootstrap median from **3.58% to 1.38%** and raises the chance of loss from **29.3% to 41.5%**. The same simulated market moves drive all four scenarios.
+
+![Bootstrap median return and loss probability for historical averages, Bayesian estimates, peer factors and a fixed annual return of 5%.](charts/brief/assumptions.png)
+
+The Bayesian estimate pulls noisy stock averages toward 5% annually. The fixed case assigns every stock that same annual return. [Compare both simulation models](results/expected_returns/comparison.png).
 
 ## 2. How much could we lose?
 
-**In the worst 5% of simulations, the average loss is USD 46.0 million under the bootstrap and USD 53.2 million under GARCH-t.** Individual losses can be larger. These figures measure the shortfall at the end of July relative to the initial USD 500 million.
+### What happens in the worst 5% of outcomes?
+
+Under GARCH-t, **5% of paths lose at least USD 39.3 million** by 31 July. The average loss within that group is **USD 53.2 million**, compared with USD 46.0 million under the bootstrap. Individual losses can be larger.
 
 ![The bootstrap loss threshold is USD 34.1 million and its worst 5% average is USD 46.0 million. GARCH-t gives USD 39.3 million and USD 53.2 million.](charts/brief/downside.png)
 
-A **drawdown** measures the fall from a previous peak during the quarter. A decline of at least 10% occurred in **6.1%** of bootstrap paths and **9.6%** of GARCH-t paths. A portfolio can experience that decline and still recover by July. [See drawdowns and rolling volatility](results/forecast_report/02_risk.png).
+### Does a 5% position limit keep risk evenly distributed?
+
+**VLO, WDC and CNQ account for 15% of starting capital and 27.25% of estimated portfolio risk.** Each starts at the same 5% target weight. Its risk contribution depends on how volatile it is and how it moves with the rest of the portfolio. These are the first three positions to review when risk rises.
+
+![The six largest risk contributors at entry. VLO contributes 9.3% of risk, WDC 9.0% and CNQ 9.0%, despite target weights of 5% each.](charts/brief/risk-shares.png)
 
 ## 3. Why should we trust the forecast?
 
-**We tested the process on 13 non-overlapping three-month periods ending by 27 April 2026.** For each test, we rebuilt the portfolio using only the information available at the time, simulated 2,000 paths per scenario, and compared the predicted mean with the subsequent net return.
+**We tested 13 non-overlapping three-month periods ending by 27 April 2026.** For each test, we rebuilt the portfolio using prior prices, simulated 2,000 paths per scenario, and compared the predicted mean with the subsequent net return.
+
+### When did the forecast miss most?
+
+The largest bootstrap miss came in the period ending **January 2024**. The strategy gained **14.03%** against a forecast of **4.76%** using historical means. In the losing period ending April 2025, the same method projected a 4.81% gain and the strategy lost 2.83%.
 
 ![Observed returns and forecasts for 13 earlier periods. The historical mean was closer than the peer-factor estimate in eight periods.](charts/brief/validation.png)
 
-The historical mean gave the smallest average absolute error under both models. For the bootstrap, that error was **3.33 percentage points**, versus 3.94 for Bayesian estimates and 4.10 for peer factors. Removing the strongest quarter still favoured historical means, 2.83 versus 3.22 points for peer factors.
+### Did one exceptional quarter decide which method ranked first?
+
+**Historical means ranked first with and without the strongest quarter.** Their average absolute error was 3.33 percentage points across all 13 bootstrap tests. Excluding the strongest quarter reduced it to 2.83 points, compared with 3.22 for peer factors. A typical error of this size is close to the entire projected gain.
+
+![Mean absolute forecast errors for all 13 tests and for the 12 remaining after excluding the strongest quarter. Historical means have the lowest error in both samples.](charts/brief/forecast-errors.png)
 
 **Only one test period ended in a loss.** The sample gives us little evidence about how often severe losses occur. The two models also share the same historical return assumption, so their similar forecasts provide limited independent confirmation. [Period results](results/expected_returns/periods.csv) · [Model scores](results/expected_returns/validation.csv)
 
 ## 4. Where does our investment advantage come from?
 
-**Our hypothesis is that relative price strength persists.** We favour stronger stocks and short weaker ones, while accounting for volatility and sector concentration. The largest estimated source of return is broad market exposure. Momentum adds an estimated **1.34 percentage points per year**. The evidence for a repeatable stock-selection advantage remains limited.
+### Did the portfolio beat Fund X after costs?
+
+**Yes, in 9 of 13 historical periods.** From 19 January 2023 through 27 April 2026, the backtest compounded to **+71.71% after modelled costs** versus **+47.57% for Fund X**, a gap of **24.14 percentage points**. The largest shortfall was 5.15 points in the period ending July 2025.
+
+![Growth of 100 to 171.71 for the strategy and 147.57 for Fund X, with returns relative to Fund X for all 13 periods.](results/alpha_research/fund_x.png)
+
+Fund X is a daily-rebalanced proxy with **50% global equities (URTH), 30% global bonds (BNDW) and 20% commodities (^SPGSCI)**. We assume zero trading costs for the benchmark. [Period returns](results/alpha_research/periods.csv).
+
+### How much of that lead could reflect repeatable skill?
+
+The average lead was **1.23 percentage points per 63 sessions**. Adjusting for how the strategy moved with Fund X gives an estimated alpha of **1.93% per period**. Both 95% confidence intervals include zero. With only 13 periods and different asset exposures, the evidence leaves open whether the strategy has a persistent advantage. [Benchmark regression](results/alpha_research/summary.json).
+
+![The average lead has a 95% interval of minus 1.11 to plus 3.58 points. The interval for alpha is minus 0.80 to plus 4.66 points.](charts/brief/fund-x-uncertainty.png)
+
+### Which signal best predicted the order of stock returns?
+
+**Six-month momentum excluding the latest month** had the strongest average rank correlation with the following 63 sessions, **0.085** versus **0.058** for the combined score. Its correlation was positive in 12 of 13 periods. After adjusting for 80 comparisons, every signal fell short of the 5% significance threshold. We kept the original weights.
+
+![Rank correlations for the nine signals and their combined score. Six-month momentum and market-relative momentum rank highest, while low volatility ranks last.](charts/brief/signal-ranking.png)
+
+### How much more did the highest-ranked stocks earn?
+
+With the combined score, the top fifth beat the bottom fifth by **1.40 percentage points** on average over 63 sessions. Six-month momentum produced a **4.27-point** gap. The middle groups earned uneven returns. These equal-weight comparisons exclude trading costs and portfolio constraints.
+
+![Rank correlation at four horizons and returns by score group for the combined score and six-month momentum.](results/alpha_research/signals.png)
+
+[All signal tests](results/alpha_research/signals.csv) · [Benchmark and signal methodology](TECHNICAL.md#fund-x-and-stock-ranking-tests)
+
+### What drives the current portfolio's expected return?
+
+**Broad market exposure contributes the most: 3.69 percentage points per year.** Momentum contributes 1.34 points and the sector mix subtracts 0.44 points.
 
 ![Annual return attribution: base rate plus 2.70 points, market plus 3.69, sector minus 0.44 and momentum plus 1.34, totalling 7.29%.](charts/brief/return-sources.png)
 
@@ -46,7 +102,7 @@ This separate factor estimate is **7.29% annually before costs**. The base compo
 
 ## 5. What will we do if market conditions deteriorate?
 
-**We trim oversized positions at each trading close and escalate broader portfolio risk for review.** The forecast includes the position trims. The additional review steps below are proposed committee actions, and the simulations give them no credit for reducing losses.
+**We trim oversized positions at each trading close and escalate broader portfolio risk for review.** The simulations include the trims. The committee reviews below are proposed actions, and the forecast assumes no benefit from them.
 
 | Trigger | Response |
 | --- | --- |
@@ -54,12 +110,20 @@ This separate factor estimate is **7.29% annually before costs**. The base compo
 | Portfolio value falls 12% from its peak | Review the largest risk contributors and correlated exposures before adding risk. This is the warning level at 80% of the 15% drawdown limit. |
 | The decline reaches 15% | Convene the committee to decide how far to reduce stock exposure. A loss can exceed this threshold before action is taken. |
 
-![Trimming lowers the worst 5% average loss from USD 50.5 to 46.0 million in the bootstrap and from USD 59.2 to 53.2 million in GARCH-t.](charts/brief/position-trims.png)
+### How often would the warning and review levels be reached?
 
-The trade-off is lower upside. Under GARCH-t, trimming reduced the average loss in the worst 5% of paths by **USD 6.0 million**, while the median return fell from **3.75% to 3.45%**. The 5% rule limits single-stock concentration. It leaves the portfolio exposed to a broad market decline.
+Under GARCH-t with trimming, **4.24%** of paths reached the 12% warning level and **1.22%** reached the 15% review level. These are declines from a previous peak during the quarter. A path that reaches 15% also counts toward the 12% warning, even if it recovers by July.
+
+![Under GARCH-t, the 12% warning rate falls from 6.50% to 4.24% with trimming. The 15% review rate falls from 2.14% to 1.22%.](charts/brief/review-triggers.png)
+
+### How much protection do the trims buy, and at what cost?
+
+Under GARCH-t, trimming reduced the average loss in the worst 5% of paths by **USD 6.0 million**, while the median return fell from **3.75% to 3.45%**. The limit reduces single-stock concentration. The portfolio remains exposed to broad market declines.
+
+![Trimming lowers the worst 5% average loss from USD 50.5 to 46.0 million in the bootstrap and from USD 59.2 to 53.2 million in GARCH-t.](charts/brief/position-trims.png)
 
 [Policy comparison](results/historical_bootstrap/summary_all.csv) · [Monitoring thresholds](src/gmc_risk/monitor.py) · [Stock correlations](results/forecast_report/correlations.png)
 
 ---
 
-**Reproduce the plots:** From the project root, run `python scripts/build_readme_plots.py` with the [project dependencies](requirements.txt) installed. It reads the saved simulations and validation tables offline. The [technical appendix](TECHNICAL.md) describes how to rerun the models.
+**Reproduce the plots:** With the [project dependencies](requirements.txt) installed, run `python scripts/run_alpha_research.py` from the project root, then `python scripts/build_readme_plots.py`. Both run offline using the saved inputs. The [technical appendix](TECHNICAL.md) describes how to rerun the models.

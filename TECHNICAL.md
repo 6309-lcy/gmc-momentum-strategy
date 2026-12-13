@@ -72,6 +72,18 @@ The [period results](results/expected_returns/periods.csv) cover 13 non-overlapp
 
 Lower scores are better. MAE and RMSE are mean absolute and root mean squared errors of the predicted mean net return. CRPS (continuous ranked probability score) evaluates the whole return distribution. All three are in decimal return units. The Brier score is the average squared error of the probability of a net loss. The original two-model runner retains its historical means.
 
+## Fund X and stock ranking tests
+
+Run `python scripts/run_alpha_research.py` from the project root. The [runner](scripts/run_alpha_research.py) uses the same 13 historical windows as the forecast validation and checks each net strategy return against the saved result. Each selection uses 501 closes, with a two-session gap to the entry close. The 63-session periods share boundary closes but no returns. We rerun the existing optimiser, charge entry, exit, borrow and trimming costs each period and compound net returns. This assumes full liquidation and re-entry at each boundary.
+
+**Fund X.** The [proxy prices](data/raw/fund_x_2023-01-19_2026-04-27.csv) are Yahoo Finance adjusted closes downloaded via `yfinance` from 19 January 2023 to 27 April 2026 inclusive. The 820 closes match the stock calendar exactly. [Fund X](src/gmc_risk/data.py) resets to 50% URTH, 30% BNDW and 20% ^SPGSCI daily, with zero extra execution cost. ETF and commodity-index returns proxy the mandate; the series can differ from actual fund returns and adjusted prices can be revised.
+
+**Relative returns.** [Period results](results/alpha_research/periods.csv) report `active = strategy - fund_x`. The cumulative gap subtracts the two compounded returns. The two-sided t interval for mean active return uses 13 observations. The [single-benchmark regression](results/alpha_research/summary.json) regresses strategy excess returns on Fund X excess returns, subtracting the project rate of 4.5% x 63/252 from both. Estimated beta is 0.65. The intercept (alpha) is +1.93% per period, 95% interval -0.80% to +4.66%, p = 0.148. Fund X combines multiple asset classes and explains only about 27% of strategy return variation. The intercept can include omitted exposures.
+
+**Signal tests.** We freeze the [nine signals and combined score](src/gmc_risk/signals.py) at selection. At 5, 21, 42 and 63 trading sessions after entry, we measure the Spearman rank information coefficient (IC) across all eligible stocks and the gross equal-weight return of each fifth, with Q5 highest. Subtracting the same Fund X return from every stock leaves the rankings and Q5 minus Q1 spread unchanged. These diagnostics ignore costs and portfolio constraints. The [detail](results/alpha_research/signal_periods.csv) and [summary](results/alpha_research/signals.csv) use decimal returns. The chart intervals and raw p-values are pointwise two-sided t results. The Holm correction covers 10 scores x 4 horizons x 2 metrics (IC and spread). The smallest adjusted p-value is 0.096 for 63-session IC of six-month momentum excluding the latest month.
+
+Treat the results as exploratory. We reuse validation periods, assume independent period observations for inference, and use a fixed universe that may introduce survivorship bias. The analysis makes no changes to the portfolio or forecast.
+
 ## Earlier Monte Carlo study (1 May close, 62 returns)
 
 Notebook `06_monte_carlo_simulation.ipynb` (HTML: `html/06_monte_carlo_simulation.html`) and `scripts/run_monte_carlo.py` simulate the entry book from the **1 May 2026** close to **31 July 2026** (63 closes, 62 daily returns), using only data up to the 28 April 2026 cutoff for fitting:
