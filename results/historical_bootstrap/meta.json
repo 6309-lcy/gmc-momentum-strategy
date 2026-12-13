@@ -1,0 +1,28 @@
+{
+  "n_paths": 5000,
+  "seed": 42,
+  "block_size": 5,
+  "aum": 500000000.0,
+  "portfolio_cutoff": "2026-04-28",
+  "information_cutoff_exclusive": "2026-05-01",
+  "first_price_date": "2021-04-16",
+  "last_price_date": "2026-04-30",
+  "training_returns": 1265,
+  "holdings": 30,
+  "forecast_start": "2026-05-01",
+  "forecast_end": "2026-07-31",
+  "simulated_returns": 63,
+  "source": "Training CSVs plus Yahoo adjusted close ratios for April 29 and 30, anchored on April 28.",
+  "snapshot_sha256": "921635883fa69ab8c9af68162af29741d3f516353465bb51f8ef8c3c799f6528",
+  "portfolio_sha256": "2784672c9f8a9a3bb4ad1fa72de9235fcdd513a1b41f4f5a18e50e66ba04d0bf",
+  "models": {
+    "Historical": "Joint moving blocks of observed simple returns.",
+    "GARCH-t": "GARCH(1,1)-t, joint centred residual blocks plus historical means."
+  },
+  "return_basis": "Ending value divided by initial capital less one; includes entry, trades, borrow and exit.",
+  "entry_bps": 10.0,
+  "exit_bps": 10.0,
+  "trade_bps": 10.0,
+  "annual_short_borrow": 0.02,
+  "prob": "Share of paths ending below initial capital, shown on Return rows."
+}

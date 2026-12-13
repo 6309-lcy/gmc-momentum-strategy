@@ -1,120 +1,65 @@
-# GMC Momentum Portfolio Research
+# GMC investment brief: a three-month stock portfolio
 
-A stocks-only long/short portfolio built from chronological strategy validation, constrained optimisation, and Monte Carlo forecasts. This repository contains the selected **momentum strategy with risk penalty 2**, its executable analysis, frozen allocation, and supporting results.
+**1 May to 31 July 2026 | USD 500 million | 20 long and 10 short positions**
 
-**Recorded diagnostic return, 1 May–9 October 2026: +34.71% gross and +34.29% after illustrative costs**, compared with **+2.63%** for the Fund X proxy. Starting equity is $500 million. These are modelled returns from saved adjusted-price data. The evaluation period had already been explored during research, and the input data's provenance and corporate-action adjustments have not been independently verified.
+**Recommendation:** Keep the 5% position limit and use the historical bootstrap as the planning case. It projects a mean net gain of **USD 17.95 million**, with a **29.3% chance of finishing below starting capital**. Before committing capital, the committee should decide whether it can tolerate an average loss of **USD 53.2 million** in the worst 5% of scenarios under GARCH-t, our volatility model.
 
-![Portfolio NAV, P&L, and drawdown through 9 October 2026](aligned_method/validated_strategy/performance_to_9_oct.svg)
+We selected the [30 holdings](results/initial_portfolio.csv) on 28 April from a universe of 123 stocks. The target allocation is 80% long and 20% short, giving 60% net exposure. This reconstruction uses prices dated through **30 April 2026** and simulates the next 63 US trading sessions. Adjusted historical prices can be revised by the data provider.
 
-## Recorded results
+[Four-page report](results/forecast_report/forecast.pdf) · [Technical appendix](TECHNICAL.md) · [Forecast data](results/expected_returns/forecast.csv)
 
-| Period | Portfolio gross | After assumed costs | Fund X proxy | Gross P&L |
-|---|---:|---:|---:|---:|
-| 1 May–3 August 2026 · 63 return intervals | +4.59% | +4.28% | +0.23% | +$22.95m |
-| 1 May–9 October 2026 · 111 return intervals | +34.71% | +34.29% | +2.63% | +$173.56m |
+## 1. What do we expect to earn?
 
-The extended period has **34.32% annualised gross volatility** and **−9.63% maximum gross drawdown**. The original three-month Monte Carlo forecast has a gross mean return of **+2.52%** and a 5th–95th percentile range of **−11.74% to +18.47%**. The October evaluation extends beyond that forecast horizon.
+**The baseline projects a 3.59% average net return.** The median ending value is USD 517.9 million. The middle half of outcomes range from USD 495.9 million to USD 539.0 million, so even a fairly ordinary quarter could end in a loss.
 
-![Holding-level profit and loss](aligned_method/validated_strategy/attribution_to_9_oct.svg)
+![Simulated July closing values. The middle 90% spans USD 465.9 to 570.8 million for the bootstrap and USD 460.7 to 573.3 million for GARCH-t.](charts/brief/ending-value.png)
 
-**Profit concentration matters:** MRNA contributes $147.73m, approximately 85% of the total gross P&L. Its saved adjusted-price return is +395.92% over the extended period. That observation warrants independent data verification before drawing conclusions about repeatability.
+The **bootstrap** draws five consecutive trading days at a time, keeping all stocks together. **GARCH-t** allows volatility to rise or fall in response to market moves. Both use 5,000 paths and assume historical average stock returns persist. We deduct 0.10% of each trade, including entry and exit, plus 2% annual borrowing costs on short positions.
 
-## Scope and portfolio rules
+The biggest uncertainty is the return assumption. Replacing stock averages with market, sector and momentum estimates lowers the bootstrap median from **3.58% to 1.38%** and raises the chance of loss from **29.3% to 41.5%**. [Compare all four assumptions](results/expected_returns/comparison.png).
 
-The candidate universe is a fixed allowlist of **123 operating-company stock tickers** represented in the supplied historical data. It spans technology, healthcare, finance, industrials, and energy, including US companies and internationally headquartered issuers represented by their supplied tickers. The scope is bounded by this allowlist and the available price history. The full list appears as `stock_allowlist` in [analysis.py](analysis.py), and its price series are included in [data/](data/).
+## 2. How much could we lose?
 
-For the final two-year estimation window, **119 stocks pass the eligibility screen**. Candidates require at least 98% daily-return coverage, positive prices, and a maximum absolute daily return of 40% within the window. BE, DXCM, and RUN fail these filters; FOLD is excluded because its acquisition completed before entry. Both long and short candidates come from the eligible stock universe. The selected portfolio holds eight longs and four shorts. ETFs, bonds, commodities, currencies, and derivatives are outside the portfolio's current investment universe. The Fund X comparison uses separate benchmark instruments.
+**In the worst 5% of simulations, the average loss is USD 46.0 million under the bootstrap and USD 53.2 million under GARCH-t.** Individual losses can be larger. These figures measure the shortfall at the end of July relative to the initial USD 500 million.
 
-This is a **buy-and-hold strategy**: the portfolio enters once on 1 May 2026 and holds the initial share quantities through each evaluation endpoint. Position weights drift as prices change. Each selected stock's **initial net position has an absolute size of at least 5% and at most 15% of starting equity**: longs carry positive weights and shorts carry negative weights. The minimum applies at entry; subsequent price changes can move weights outside that range. The total initial portfolio net exposure is 60%, with 80% long exposure and 20% short exposure.
+![The bootstrap loss threshold is USD 34.1 million and its worst 5% average is USD 46.0 million. GARCH-t gives USD 39.3 million and USD 53.2 million.](charts/brief/downside.png)
 
-**Transaction costs (TC)** are assumed to be **10 basis points (0.10%) of traded notional at entry and at each evaluation's hypothetical exit**. Exit costs use the ending position values. Short borrowing costs are **2% per year on the initial short notional**, accrued using elapsed daily-return intervals divided by 252. The after-cost figures include these charges. Cash earns zero interest; taxes, additional financing charges, and a separate market-impact or slippage model are outside the accounting scope.
+A **drawdown** measures the fall from a previous peak during the quarter. A decline of at least 10% occurred in **6.1%** of bootstrap paths and **9.6%** of GARCH-t paths. A portfolio can experience that decline and still recover by July. [See drawdowns and rolling volatility](results/forecast_report/02_risk.png).
 
-## Strategy
+## 3. Why should we trust the forecast?
 
-At every historical allocation date, the model uses the preceding two years of prices. Nine rule/penalty combinations are compared over 13 chronological blocks of 63 daily returns. Momentum with risk penalty 2 has the highest validation selection score; its recorded cumulative validation return after assumed costs is +105.15% across 819 daily returns.
+**We tested the process on 13 non-overlapping three-month periods ending by 27 April 2026.** For each test, we rebuilt the portfolio using only the information available at the time, simulated 2,000 paths per scenario, and compared the predicted mean with the subsequent net return.
 
-The momentum score combines twelve-month momentum excluding the latest 21 sessions (35%), six-month momentum excluding the latest 21 sessions (30%), recent three-month momentum (15%), and six-month momentum relative to sector peers (20%). Cross-sectional ranks temper extreme observations. Ledoit–Wolf covariance and constrained optimisation translate the scores into weights.
+![Observed returns and forecasts for 13 earlier periods. The historical mean was closer than the peer-factor estimate in eight periods.](charts/brief/validation.png)
 
-| Initial constraint | Setting |
-|---|---|
-| Instruments | Operating-company stocks |
-| Gross exposure / starting equity | $500m / $500m |
-| Long / short exposure | 80% / 20% |
-| Holdings | 8 long, 4 short |
-| Absolute position size | 5%–15% |
-| Sector gross exposure cap | 45% |
-| Final estimation window | 29 April 2024–28 April 2026 |
-| Portfolio accounting | Fixed initial units; zero-interest cash |
-| Illustrative costs | 10 bps at entry and exit; 2% annual borrow on initial shorts |
+The historical mean gave the smallest average absolute error under both models. For the bootstrap, that error was **3.33 percentage points**, versus 3.94 for Bayesian estimates and 4.10 for peer factors. Removing the strongest quarter still favoured historical means, 2.83 versus 3.22 points for peer factors.
 
-Risk enters through the variance penalty and exposure limits. The selected strategy has no hard volatility ceiling. Holdings drift with prices after entry. Fund X is a daily-rebalanced public proxy: 20% `^SPGSCI`, 50% `URTH`, and 30% `BNDW`. Portfolio holdings remain stocks-only.
+**Only one test period ended in a loss.** The sample gives us little evidence about how often severe losses occur. The two models also share the same historical return assumption, so their similar forecasts provide limited independent confirmation. [Period results](results/expected_returns/periods.csv) · [Model scores](results/expected_returns/validation.csv)
 
-![Validation selection scores and initial weights](aligned_method/validated_strategy/validation_and_weights.svg)
+## 4. Where does our investment advantage come from?
 
-## Reproduce
+**Our hypothesis is that relative price strength persists.** We favour stronger stocks and short weaker ones, while accounting for volatility and sector concentration. The largest estimated source of return is broad market exposure. Momentum adds an estimated **1.34 percentage points per year**. The evidence for a repeatable stock-selection advantage remains limited.
 
-Use Python 3.11 or newer, from this repository's root:
+![Annual return attribution: base rate plus 2.70 points, market plus 3.69, sector minus 0.44 and momentum plus 1.34, totalling 7.29%.](charts/brief/return-sources.png)
 
-```bash
-python -m venv .venv
-```
+This separate factor estimate is **7.29% annually before costs**. The base component is the assumed 4.5% annual risk-free rate multiplied by 60% net exposure. Each stock is excluded from its own peer group. The model assumes zero persistent stock-specific excess return after accounting for the factors. [See the stock-level estimates](results/expected_returns/stock_estimates.csv).
 
-Activate the environment on Windows PowerShell:
+## 5. What will we do if market conditions deteriorate?
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+**We trim oversized positions at each trading close and escalate broader portfolio risk for review.** The forecast includes the position trims. The additional review steps below are proposed committee actions, and the simulations give them no credit for reducing losses.
 
-On macOS or Linux:
+| Trigger | Response |
+| --- | --- |
+| A long or short exceeds 5% of current portfolio value | Sell the excess long position or buy back part of the short to target 5%. At the final close, exit the portfolio. |
+| Portfolio value falls 12% from its peak | Review the largest risk contributors and correlated exposures before adding risk. This is the warning level at 80% of the 15% drawdown limit. |
+| The decline reaches 15% | Convene the committee to decide how far to reduce stock exposure. A loss can exceed this threshold before action is taken. |
 
-```bash
-source .venv/bin/activate
-```
+![Trimming lowers the worst 5% average loss from USD 50.5 to 46.0 million in the bootstrap and from USD 59.2 to 53.2 million in GARCH-t.](charts/brief/position-trims.png)
 
-Install dependencies and verify the published results without network access:
+The trade-off is lower upside. Under GARCH-t, trimming reduced the average loss in the worst 5% of paths by **USD 6.0 million**, while the median return fell from **3.75% to 3.45%**. The 5% rule limits single-stock concentration. It leaves the portfolio exposed to a broad market decline.
 
-```bash
-python -m pip install -r requirements.txt
-python report.py
-```
+[Policy comparison](results/historical_bootstrap/summary_all.csv) · [Monitoring thresholds](src/gmc_risk/monitor.py) · [Stock correlations](results/forecast_report/correlations.png)
 
-`report.py` independently rebuilds both evaluation paths from saved prices and checks the frozen-weight SHA-256, exposure constraints, selected validation winner, training cutoff, returns, illustrative costs, benchmark, volatility, drawdown, and holding attribution. It also regenerates all four SVG figures.
+---
 
-To rerun historical model selection, portfolio construction, the 10,000-path forecast, and both evaluations:
-
-```bash
-python analysis.py
-```
-
-The runner writes results into `aligned_method/validated_strategy/`. Saved evaluation price caches make the recorded date ranges reproducible offline. If those caches are removed, the runner attempts to download prices with `yfinance`; availability and vendor revisions may affect the result. Dependency ranges allow compatible installations; numerical optimiser outputs can vary slightly across versions. The published weight hash identifies the recorded allocation.
-
-The [executed notebook](GMC_Validated_Strategy.ipynb) presents the same analysis with its recorded tables (figures render when rerun). Open it with `jupyter lab`. Run it from the repository root, and restart the kernel before executing all cells.
-
-![Three-month forecast compared with diagnostic performance](aligned_method/validated_strategy/forecast_vs_diagnostic.svg)
-
-## Repository contents
-
-| File | Purpose |
-|---|---|
-| [analysis.py](analysis.py) | Full strategy selection, optimisation, forecasts, and evaluation |
-| [report.py](report.py) | Offline accounting verification and README charts |
-| [GMC_Validated_Strategy.ipynb](GMC_Validated_Strategy.ipynb) | Selected strategy's executed research notebook |
-| [METHODOLOGY.md](METHODOLOGY.md) | Detailed method, portfolio table, assumptions, and interpretation |
-| [data/](data/) | Monthly stock-universe training CSVs from January 2021 through the information cutoff |
-| [aligned_method/validated_strategy/](aligned_method/validated_strategy/) | Frozen strategy and weights, cached evaluation prices, CSV tables, and figures |
-
-The monthly training CSVs preserve the source values for the operating-company allowlist and the dates needed by this strategy. Earlier unused history and instruments outside the strategy's universe are omitted.
-
-## Further improvement
-
-The following extensions are proposed research directions. The reported results use the current buy-and-hold strategy.
-
-| Direction | Possible implementation | Evaluation focus |
-|---|---|---|
-| Hedging strategy | Add index futures or protective puts to manage market exposure; size hedges against portfolio beta or a drawdown budget. | Drawdown reduction, hedge carry, option premiums, margin, and performance after costs. |
-| Rebalancing rules | Compare monthly or quarterly rebalancing with weight-drift bands and signal-change triggers. Apply position and exposure constraints at each rebalance. | Turnover, transaction costs, signal persistence, and net performance. |
-| Expanded risk model | Extend the existing Ledoit–Wolf covariance model with market, sector, country, currency, and style factors; add volatility targets, expected shortfall, and stress scenarios. | Factor concentration, tail losses, exposure stability, and forecast calibration. |
-| Market-regime model | Use a Markov chain or hidden Markov model to estimate transitions between market regimes, such as trending, volatile, and defensive conditions. Let estimated regime probabilities influence gross exposure, risk penalties, and hedge size. | Fit using information available at each decision date; assess state stability and performance in subsequent periods. |
-| Regional allocation model | Group issuers by economic geography and currency exposure; add regional limits, regional momentum signals, and FX hedging rules. | Regional concentration, currency risk, and diversification across market cycles. |
-
-Evaluate each extension with chronological walk-forward comparisons against the frozen buy-and-hold baseline, including its additional trading and financing costs.
+**Reproduce the plots:** From the project root, run `python scripts/build_readme_plots.py` with the [project dependencies](requirements.txt) installed. It reads the saved simulations and validation tables offline. The [technical appendix](TECHNICAL.md) describes how to rerun the models.
